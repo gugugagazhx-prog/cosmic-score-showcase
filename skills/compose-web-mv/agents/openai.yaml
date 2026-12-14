@@ -1,0 +1,4 @@
+interface:
+  display_name: "谱光 · 网页音乐动画"
+  short_description: "把歌词动作与歌声逐字对齐，编排可离线放映的实时网页音乐动画"
+  default_prompt: "用 $compose-web-mv 为这首歌编排逐句分镜，做成可全屏放映的离线网页。"

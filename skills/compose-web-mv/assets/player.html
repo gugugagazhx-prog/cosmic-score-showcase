@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网页乐章</title><style>
+*{box-sizing:border-box}body{margin:0;background:black;color:#f1f8ff;font-family:system-ui}main{display:grid;height:100dvh;place-items:center}canvas{width:min(100vw,177.778vh);aspect-ratio:16/9}
+nav{position:fixed;bottom:1%;left:5%;width:90%;display:flex;gap:.8em;align-items:center;transition:opacity .28s}button{background:#081721ca;border:1px solid #cee9ff6b;border-radius:6px;padding:.5em;color:inherit}input{min-width:2em;flex:1;accent-color:#9befff}nav.hide{opacity:0;pointer-events:none}output{position:fixed;top:1rem}
+</style><main><canvas width="1600" height="900"></canvas><audio src="@@AUDIO@@" preload="auto"></audio><nav><button id="play">播放</button><input type="range" aria-label="时间" value="0" step="0.01"><button id="full">全屏</button></nav><output></output></main>
+<script>
+"use strict";
+const score=@@SCORE@@;
+@@DRAW@@
+const el=q=>document.querySelector(q),canvas=el('canvas'),c=canvas.getContext('2d'),audio=el('audio'),bar=el('input'),controls=el('nav'),button=el('#play');
+document.title=score.title;bar.max=score.duration;
+let raf=0,timeout;
+function paint(){
+ const t=Math.min(score.duration,audio.currentTime),q=score.shots.findLast(v=>v.start<=t);
+ c.save();c.fillStyle='#020812';c.fillRect(0,0,1600,900);
+ draw(c,{t,q,u:(t-q.start)/(q.end-q.start),since:key=>t-(q.marks?.[key]??Infinity)});
+ c.restore();c.save();c.textAlign='center';c.font='48px SimSun, "Songti SC", "Noto Serif CJK SC", "Microsoft YaHei", serif';c.fillStyle='#fff6db';c.shadowColor='black';c.shadowBlur=10;c.fillText(q.lyric,800,808,1420);c.restore();bar.value=t;
+}
+function tick(){cancelAnimationFrame(raf);paint();if(!audio.paused&&!audio.ended)raf=requestAnimationFrame(tick)}
+function wake(){controls.classList.remove('hide');clearTimeout(timeout);if(!audio.paused)timeout=setTimeout(()=>controls.classList.add('hide'),2000)}
+function toggle(){if(audio.paused)audio.play().catch(()=>el('output').textContent='请检查音频格式');else audio.pause()}
+button.onclick=toggle;canvas.onclick=toggle;
+el('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+bar.oninput=()=>{audio.currentTime=+bar.value;paint();wake()};
+audio.onloadedmetadata=()=>{if(Math.abs(audio.duration-score.duration)>.1)el('output').textContent='音频时长与分镜时长不一致'};
+audio.onplay=audio.onpause=audio.onended=()=>{button.textContent=audio.paused?'播放':'暂停';wake();tick()};
+audio.onseeked=tick;document.onpointermove=wake;document.onpointerdown=wake;document.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}if(e.code==='KeyF')el('#full').click()};
+paint();
+</script></html>

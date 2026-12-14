@@ -1,0 +1,10 @@
+{
+  "title":"潮汐来信",
+  "audio":"chime.wav",
+  "duration":12,
+  "shots":[
+    {"id":"draw-in","start":0,"end":4,"lyric":"潮声把远方收拢","marks":{"pull":1}},
+    {"id":"cross","start":4,"end":8,"lyric":"在相遇的一刻，海面亮起","marks":{"meet":6}},
+    {"id":"write","start":8,"end":12,"lyric":"每一圈涟漪，都成了回信","marks":{"echo":9}}
+  ]
+}
